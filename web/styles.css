@@ -892,3 +892,48 @@ body.v-exporting .vtimeline { opacity:1; }
 @media (max-width:1100px) { #pdf-workspace { grid-template-columns:200px minmax(0,1fr) 250px; } }
 @media (max-width:760px) { #pdf-workspace { grid-template-columns:1fr; grid-template-rows:auto minmax(320px,1fr) auto; height:auto; } }
 #p-sig-dialog { width:min(600px, calc(100vw - 32px)); }
+
+/* Workspace chooser and native Office sheet surface. */
+.workspace-picker { position:relative; z-index:60; }
+.workspace-menu { position:absolute; top:calc(100% + 10px); left:0; width:280px; padding:10px; background:#24262c; border:1px solid #444955; border-radius:10px; box-shadow:0 16px 48px #0008; }
+.workspace-menu p { margin:6px 10px 10px; color:var(--muted); font:10px var(--mono); letter-spacing:.14em; }
+.workspace-menu .btn { width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:5px; margin:3px 0; padding:12px; text-align:left; }
+.workspace-menu small { color:var(--muted); font-size:11px; }
+.workspace-menu [aria-pressed=true] { border-color:var(--amber); background:#344665; }
+#office-workspace { height:calc(100% - var(--bar-h) - 46px); display:flex; flex-direction:column; min-width:0; }
+.o-filebar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); background:var(--panel); }
+.o-filebar strong { font-family:var(--display); font-size:18px; }
+.o-local { font:9px var(--mono); color:#8bcbb4; margin-left:16px; letter-spacing:.12em; }
+.o-filebar .row-btns { display:flex; margin:0; gap:6px; }
+.o-filebar .row-btns .btn { padding:7px 12px; font-size:12px; white-space:nowrap; }
+.o-empty { margin:auto; padding:30px; text-align:center; }
+.o-empty h2 { font:28px var(--display); }
+.o-empty p { color:var(--muted); max-width:500px; line-height:1.7; }
+#o-editor { display:flex; flex-direction:column; flex:1; min-height:0; }
+.o-toolbar { display:flex; gap:6px; padding:10px 14px; align-items:center; flex-wrap:wrap; background:#25272d; border-bottom:1px solid var(--line); }
+.o-toolbar label { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:11px; }
+.o-toolbar input[type=number] { width:48px; }
+.o-toolbar input[type=color] { width:25px; height:25px; padding:0; border:0; }
+.o-toolbar select, .o-toolbar input, .o-sheetbar select { background:#191b20; color:var(--text); border:1px solid #414550; border-radius:4px; padding:5px; font:12px var(--ui); }
+.o-divider { height:22px; border-left:1px solid #444955; margin:0 4px; }
+.o-toolbar [aria-pressed=true] { background:#344665; border-color:var(--amber); }
+.o-formula { display:flex; align-items:center; gap:12px; padding:7px 14px; border-bottom:1px solid #cad0d6; background:#f5f7f9; color:#687480; }
+.o-formula input { background:white; color:#25313d; border:1px solid #c9d1da; border-radius:4px; padding:6px 9px; font:12px var(--mono); }
+#o-address { width:105px; }
+#o-input { flex:1; min-width:60px; }
+#o-grid { position:relative; flex:1; min-height:120px; overflow:auto; background:#fff; color:#202125; outline:none; }
+#o-grid:focus-visible { box-shadow:inset 0 0 0 2px #5b95d4; }
+#o-cells { position:absolute; inset:0; pointer-events:none; }
+.o-cell, .o-row-head, .o-col-head, .o-corner { position:absolute; overflow:hidden; white-space:nowrap; border-right:1px solid #e0e5ea; border-bottom:1px solid #e0e5ea; padding:4px 7px; font:12px var(--ui); user-select:none; }
+.o-cell { pointer-events:auto; cursor:cell; }
+.o-cell.o-selected { background-image:linear-gradient(#438cd322,#438cd322); }
+.o-cell.o-active { outline:2px solid #397bb6; outline-offset:-2px; z-index:1; }
+.o-row-head,.o-col-head,.o-corner { background:#eef1f5; color:#657180; text-align:center; font:11px var(--mono); z-index:2; }
+.o-corner { z-index:3; }
+.o-sheetbar { display:flex; align-items:center; gap:8px; padding:8px 14px; background:var(--panel); border-top:1px solid var(--line); overflow-x:auto; flex-shrink:0; }
+#o-sheets { display:flex; gap:4px; }
+#o-sheets .btn, #o-rename-sheet { white-space:nowrap; flex-shrink:0; }
+#o-sheets [aria-pressed=true] { color:#a3dbc7; border-color:#609d87; background:#233c35; }
+.o-status { display:flex; justify-content:space-between; gap:12px; padding:6px 14px; font:10px var(--mono); color:var(--muted); background:#191b20; min-height:28px; }
+.o-status .bad { color:#f39b9b; }
+@media(max-width:760px) { .o-filebar { align-items:flex-start; flex-direction:column; padding:10px; } .o-filebar .row-btns { flex-wrap:wrap; } .o-local { display:none; } .o-toolbar { max-height:110px; overflow-y:auto; padding:8px; } .o-status > span:last-child { display:none; } .o-status { flex-wrap:wrap; } }

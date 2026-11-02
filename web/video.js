@@ -6,7 +6,24 @@ import { startVideo, pauseVideo, isExporting } from "./video/ui.js";
 
 const $ = (id) => document.getElementById(id);
 
-const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix" };
+const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix", office: "Spreadsheets, formulas, and everyday office work" };
+const LABELS = { image: "Image studio", pdf: "Edit PDF", video: "Video studio", office: "Office sheets" };
+const menu = $("workspace-menu"), trigger = $("workspace-menu-button");
+function closeMenu(focus = false) { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); if (focus) trigger.focus(); }
+trigger.onclick = () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded", String(!menu.hidden)); };
+document.addEventListener("click", e => { if (!e.target.closest(".workspace-picker")) closeMenu(); });
+document.addEventListener("keydown", e => {
+  if (menu.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
+  if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) && e.target.closest(".workspace-picker")) {
+    e.preventDefault();
+    const buttons = [...menu.querySelectorAll("button")], i = buttons.indexOf(document.activeElement);
+    buttons[e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (i + (e.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length].focus();
+  }
+});
+document.querySelector(".workspace-picker").addEventListener("focusout", () => setTimeout(() => {
+  if (!document.activeElement.closest(".workspace-picker")) closeMenu();
+}, 0));
 
 function switchWorkspace(mode) {
   if (isExporting()) { $("v-status").textContent = "Finish or cancel the export before changing workspace."; return; }
@@ -16,11 +33,14 @@ function switchWorkspace(mode) {
   document.querySelector(".bar-actions").hidden = mode !== "image";
   $("pdf-workspace").hidden = mode !== "pdf";
   $("video-workspace").hidden = !isVideo;
-  for (const name of ["image", "pdf", "video"]) {
+  $("office-workspace").hidden = mode !== "office";
+  for (const name of Object.keys(HINTS)) {
     $("mode-" + name).classList.toggle("selected", name === mode);
     $("mode-" + name).setAttribute("aria-pressed", String(name === mode));
   }
   $("workspace-hint").textContent = HINTS[mode];
+  $("workspace-label").textContent = LABELS[mode];
+  closeMenu(true);
   if (isVideo) startVideo(); else pauseVideo();
   document.dispatchEvent(new CustomEvent("workspacechange", { detail: mode }));
   window.dispatchEvent(new Event("resize"));
@@ -29,3 +49,4 @@ function switchWorkspace(mode) {
 $("mode-image").onclick = () => switchWorkspace("image");
 $("mode-video").onclick = () => switchWorkspace("video");
 $("mode-pdf").onclick = () => switchWorkspace("pdf");
+$("mode-office").onclick = () => switchWorkspace("office");

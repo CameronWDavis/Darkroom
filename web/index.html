@@ -14,7 +14,7 @@
 <header class="bar">
   <div class="brand">
     <h1>Darkroom</h1>
-    <p>Your local creative studio</p>
+    <p>Your local creative & office studio</p>
   </div>
 
   <div class="bar-actions">
@@ -26,9 +26,48 @@
 </header>
 
 <nav class="workspace-bar" aria-label="Workspace">
-  <div class="seg"><button class="btn sm selected" id="mode-image" aria-pressed="true">Image studio</button><button class="btn sm" id="mode-pdf" aria-pressed="false">Edit PDF</button><button class="btn sm" id="mode-video" aria-pressed="false">Video studio</button></div>
+  <div class="workspace-picker">
+    <button id="workspace-menu-button" class="btn sm" aria-expanded="false" aria-controls="workspace-menu">☰ <span id="workspace-label">Image studio</span> ▾</button>
+    <div id="workspace-menu" class="workspace-menu" hidden aria-label="Choose a workspace">
+      <p>WORKSPACES</p>
+      <button class="btn selected" id="mode-image" aria-pressed="true"><span>◈ Image studio</span><small>Develop, retouch & design</small></button>
+      <button class="btn" id="mode-pdf" aria-pressed="false"><span>▤ Edit PDF</span><small>Organize, annotate & sign</small></button>
+      <button class="btn" id="mode-video" aria-pressed="false"><span>▷ Video studio</span><small>Cut, grade & mix</small></button>
+      <button class="btn" id="mode-office" aria-pressed="false"><span>▦ Office sheets</span><small>Calculate, organize & analyze</small></button>
+    </div>
+  </div>
   <span id="workspace-hint">Develop, retouch, and refine</span>
 </nav>
+<section id="office-workspace" hidden aria-label="Office sheets">
+  <div class="o-filebar">
+    <div><strong>Office sheets</strong><span class="o-local">LOCAL WORKBOOKS</span></div>
+    <div class="row-btns">
+      <button class="btn sm" id="o-new">New workbook</button><button class="btn sm" id="o-open">Open workbook</button>
+      <button class="btn sm" id="o-csv" disabled>Export CSV</button><button class="btn sm btn-key" id="o-save" disabled>Download Excel</button>
+    </div>
+  </div>
+  <div id="o-loading" class="o-empty"><h2>Your next idea, cell by cell.</h2><p id="o-load-message" role="status">Loading the spreadsheet engine…</p><button id="o-retry" class="btn" hidden>Try again</button></div>
+  <div id="o-editor" hidden>
+    <div class="o-toolbar" aria-label="Spreadsheet tools">
+      <button class="btn sm" data-office-command="edit.undo" title="Undo (Ctrl/Cmd+Z)">↶</button><button class="btn sm" data-office-command="edit.redo" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
+      <span class="o-divider"></span>
+      <button class="btn sm" data-office-command="home.bold" title="Bold" aria-label="Bold"><b>B</b></button><button class="btn sm" data-office-command="home.italic" title="Italic" aria-label="Italic"><i>I</i></button>
+      <label>Size <input id="o-font-size" type="number" min="6" max="72" value="11" aria-label="Font size"></label>
+      <label>Text <input id="o-color" type="color" value="#202125" aria-label="Text color"></label><label>Fill <input id="o-fill" type="color" value="#ffffff" aria-label="Cell fill"></label>
+      <select id="o-format" aria-label="Number format"><option>General</option><option>Number</option><option>Currency</option><option>Percentage</option><option>Short Date</option><option>Text</option></select>
+      <select id="o-align" aria-label="Cell alignment"><option value="Left">Left</option><option value="Center">Center</option><option value="Right">Right</option></select>
+      <span class="o-divider"></span>
+      <button class="btn sm" data-office-command="data.sortAscending">Sort A–Z</button><button class="btn sm" data-office-command="data.sortDescending">Sort Z–A</button>
+      <button class="btn sm" data-office-command="edit.fillDown">Fill down</button>
+      <select id="o-structure" aria-label="Insert or delete"><option value="">Insert / delete…</option><option value="home.insertRows">Insert rows</option><option value="home.insertColumns">Insert columns</option><option value="home.deleteRows">Delete rows</option><option value="home.deleteColumns">Delete columns</option><option value="edit.clearContents">Clear contents</option><option value="edit.clearFormats">Clear formatting</option></select>
+    </div>
+    <div class="o-formula"><input id="o-address" value="A1" aria-label="Cell or range"><span>ƒx</span><input id="o-input" aria-label="Cell value or formula" placeholder="Enter a value or formula, e.g. =SUM(A1:A10)" autocomplete="off" spellcheck="false"><button id="o-commit" class="btn sm" title="Apply cell edit">✓</button></div>
+    <div id="o-grid" tabindex="0" role="grid" aria-label="Worksheet" aria-rowcount="1048576" aria-colcount="16384"><div id="o-grid-space"></div><div id="o-cells"></div></div>
+    <div class="o-sheetbar"><select id="o-books" aria-label="Workbook"></select><div id="o-sheets" aria-label="Worksheets"></div><button id="o-add-sheet" class="btn sm" title="Add worksheet">+</button><button id="o-rename-sheet" class="btn sm">Rename sheet</button></div>
+    <div class="o-status"><span id="o-status" role="status">Ready</span><span id="o-stats"></span><span>Save before closing · Powered by Gridcraft</span></div>
+  </div>
+  <input id="o-file" type="file" accept=".xlsx,.csv,.tsv" hidden>
+</section>
 <main id="image-workspace">
   <nav class="tool-rail" aria-label="Image tools">
     <button class="btn" data-tool="transform" title="Move / transform layer (V)" aria-label="Transform">↖</button>
@@ -772,6 +811,7 @@
 
 <script type="module" src="video.js"></script>
 <script type="module" src="pdf/ui.js"></script>
+<script type="module" src="office/ui.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

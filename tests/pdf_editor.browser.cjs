@@ -18,6 +18,7 @@ const zlib = require('node:zlib');
     await page.goto(process.env.DARKROOM_URL||'http://localhost:8080');
     await page.waitForFunction(()=>document.querySelector('#frames .sleeve-empty'));
     await page.evaluate(()=>{window.showSaveFilePicker=undefined;});
+    await page.click('#workspace-menu-button');
     await page.click('#mode-pdf');
     assert(await page.isVisible('#pdf-workspace'));
     const fixture=path.join(__dirname,'fixtures/form.pdf');

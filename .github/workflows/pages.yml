@@ -32,20 +32,22 @@ jobs:
       - name: Check engines and JavaScript
         run: |
           cargo test --locked --workspace
-          for f in web/app.js web/video.js web/video/*.js web/pdf/ui.js; do node --input-type=module --check < "$f"; done
+          for f in web/app.js web/video.js web/video/*.js web/pdf/ui.js web/office/*.js; do node --input-type=module --check < "$f"; done
           node --test tests/*.test.mjs
 
-      - name: Build browser image and PDF engines
+      - name: Build browser image, PDF and spreadsheet engines
         run: |
-          cargo build --locked --release --target wasm32-unknown-unknown -p darkroom -p darkroom-pdf
+          cargo build --locked --release --target wasm32-unknown-unknown -p darkroom -p darkroom-pdf -p darkroom-office
           bindgen_version=$(python3 -c 'import tomllib; lock = tomllib.load(open("Cargo.lock", "rb")); print(next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen"))')
           cargo install wasm-bindgen-cli --version "$bindgen_version" --locked
           wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/darkroom.wasm
           wasm-bindgen --target web --out-dir web/pdf/pkg target/wasm32-unknown-unknown/release/darkroom_pdf.wasm
+          wasm-bindgen --target web --out-dir web/office/pkg target/wasm32-unknown-unknown/release/darkroom_office.wasm
           test -s web/index.html
           test -s web/pkg/darkroom.js
           test -s web/pdf/pkg/darkroom_pdf.js
           test -s web/pkg/darkroom_bg.wasm
+          test -s web/office/pkg/darkroom_office_bg.wasm
 
       - name: Upload downloadable website
         uses: actions/upload-artifact@v7

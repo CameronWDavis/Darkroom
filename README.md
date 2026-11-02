@@ -1,6 +1,6 @@
-# Darkroom — In-Browser Video & Image Editor
+# Darkroom — Browser Creative & Office Studio
 
-Darkroom is an in-browser video, image and PDF editor for editing photos, retouching images, marking up and signing documents, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
+Darkroom is an in-browser spreadsheet, video, image and PDF editor for editing photos, retouching images, marking up and signing documents, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
 
 Import files from your computer, make your edits, and export the result—all processing happens in your browser. Your images and videos are never uploaded to a server.
 
@@ -9,16 +9,59 @@ Import files from your computer, make your edits, and export the result—all pr
 - **Edit images:** crop, rotate, flip, cut out subjects with a lasso, draw with brushes, and refine color and detail.
 - **Edit PDFs:** organize, merge and split pages; highlight, comment and draw; fill in forms and sign; add text and images; redact; and protect with a password.
 - **Edit video:** cut clips together on a multi-track timeline with transitions, color grading, titles, captions, motion, and a music track, then export MP4 or WebM.
+- **Office sheets:** edit Excel-style worksheets with formulas, formatting, sorting, undo/redo and local Excel/CSV import and export.
 - **Work locally:** keep original media on your machine and save image projects as portable `.darkroom` files.
 
 ## Getting started
 
-1. Open Darkroom and choose **Image studio**, **Edit PDF** or **Video studio**.
+1. Open the top-left workspace menu and choose **Image studio**, **Edit PDF**, **Video studio**, or **Office sheets**.
 2. Import an image or video from your computer. Images can also be dropped onto the image workspace.
 3. Use the tools and properties panel to make adjustments.
 4. Export the finished image or video. Use **Save project** in Image studio to preserve your originals and editable instructions, or **Save…** in Video studio to keep the sequence.
 
 Edits are kept in memory during your session. Save or export your work before closing or reloading the page.
+
+## Office sheets
+
+The top-left workspace menu opens a native spreadsheet interface built over
+[Gridcraft](https://github.com/storytold/gridcraft)'s Rust engine, compiled to
+WebAssembly. Cargo resolves the library dependency; no separate app checkout,
+iframe, or hosted spreadsheet service is needed. The exact engine revision is
+recorded in `Cargo.lock`. Workbooks stay in memory when switching workspaces.
+
+- Create workbooks, switch between open workbooks, add and rename worksheets.
+- Open `.xlsx`, `.csv`, and `.tsv` files up to 50 MB; download Excel workbooks or
+  export the active worksheet as CSV. CSV exports contain values, not workbook formatting.
+- Enter text, numbers and formulas in the formula bar; double-click a cell or
+  press F2 to edit. Gridcraft handles calculation and formula dependencies.
+- Select ranges by dragging, Shift-clicking, or entering a range in the name box.
+  Navigate with arrows, Enter and Tab; Shift+arrows extends the selection.
+- Copy, cut and paste ranges, fill down, undo/redo, sort, insert/delete rows and
+  columns, and format fonts, colors, alignment and numbers.
+- The viewport renders only visible cells. Scroll to extend the grid, or jump
+  directly to an address such as `AZ2000` in the name box.
+
+This first native interface does not expose every Gridcraft tool. Charts, pivot
+tables, merged-cell layout, conditional-format previews, filters, variable row/column
+sizes and print layout are not rendered by Darkroom yet. Gridcraft owns imported
+workbook data; the grid is a simplified view, not an Excel layout preview.
+Save/download before closing or refreshing. There is no automatic disk save.
+
+Build the spreadsheet engine alongside the existing engines (Rust stable and the
+`wasm32-unknown-unknown` target required):
+
+```sh
+cargo test --locked -p darkroom-office
+cargo build --locked --release --target wasm32-unknown-unknown -p darkroom-office
+# Use the wasm-bindgen-cli version matching Cargo.lock, as in the workflow.
+wasm-bindgen --target web --out-dir web/office/pkg target/wasm32-unknown-unknown/release/darkroom_office.wasm
+```
+
+Serve `web/`, then run `node tests/office_editor.browser.cjs` with Playwright
+installed (`DARKROOM_URL` defaults to `http://localhost:8080`; `PLAYWRIGHT_MODULE`
+and `CHROME_PATH` may point to an existing local installation). The Pages build
+includes this engine automatically. Gridcraft is MIT OR Apache-2.0; license copies
+ship in `web/office/licenses/`.
 
 ## Image studio
 
