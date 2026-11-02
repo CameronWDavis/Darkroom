@@ -1,0 +1,37 @@
+[package]
+name = "darkroom-illustrator"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Vectorcraft's PDF dependencies require different patches from PdfCraft's.
+# Keep their dependency graphs isolated, while shipping both WASM engines.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.127"
+serde_json = "1"
+console_error_panic_hook = "0.1"
+vectorcraft-engine = { git = "https://github.com/storytold/vectorcraft", default-features = false }
+vectorcraft-text = { git = "https://github.com/storytold/vectorcraft", default-features = false }
+
+vectorcraft-geom = { git = "https://github.com/storytold/vectorcraft" }
+
+[patch.crates-io]
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "fb08be5fa19eee8d37e624397fcdc96df6035e92" }
+
+# Optimized for size: the engine is a large download, and measured edits stay
+# within a few milliseconds (about 1.5x the speed-optimized build's time).
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

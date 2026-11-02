@@ -9,12 +9,13 @@ Import files from your computer, make your edits, and export the result—all pr
 - **Edit images:** crop, rotate, flip, cut out subjects with a lasso, draw with brushes, and refine color and detail.
 - **Edit PDFs:** organize, merge and split pages; highlight, comment and draw; fill in forms and sign; add text and images; redact; and protect with a password.
 - **Edit video:** cut clips together on a multi-track timeline with transitions, color grading, titles, captions, motion, and a music track, then export MP4 or WebM.
+- **Draw vector art:** pen, pencil and shape tools, point editing, pathfinder, alignment, layers, artboards and type, exported as SVG, PDF, PNG or JPEG.
 - **Office sheets:** edit Excel-style worksheets with formulas, formatting, sorting, undo/redo and local Excel/CSV import and export.
 - **Work locally:** keep original media on your machine and save image projects as portable `.darkroom` files.
 
 ## Getting started
 
-1. Open the top-left workspace menu and choose **Image studio**, **Edit PDF**, **Video studio**, or **Office sheets**.
+1. Open the top-left workspace menu and choose **Image studio**, **Edit PDF**, **Video studio**, **Illustrator**, or **Office sheets**.
 2. Import an image or video from your computer. Images can also be dropped onto the image workspace.
 3. Use the tools and properties panel to make adjustments.
 4. Export the finished image or video. Use **Save project** in Image studio to preserve your originals and editable instructions, or **Save…** in Video studio to keep the sequence.
@@ -170,10 +171,10 @@ rustup target add wasm32-unknown-unknown
 cargo install wasm-pack
 wasm-pack build --target web --out-dir web/pkg
 wasm-pack build pdf --target web --out-dir ../web/pdf/pkg
-python3 -m http.server 8080 --directory web
+python3 tools/serve.py
 ```
 
-Open [Darkroom at localhost:8080](http://localhost:8080). The video workspace also works without the WebAssembly builds. The image studio and the PDF workspace each display an error if their engine is missing.
+Open [Darkroom at localhost:8080](http://localhost:8080). `tools/serve.py` is Python's static file server with a deeper connection queue; plain `python3 -m http.server` can reset some of the many modules and engines the page loads at once. The video workspace also works without the WebAssembly builds. The image studio and the PDF workspace each display an error if their engine is missing.
 
 PdfCraft keeps small safety patches to the `hayro` renderer and `lopdf` in its repository; the root `Cargo.toml` applies the same patches from the pinned commit. Update the commit in `pdf/Cargo.toml` and in that `[patch.crates-io]` table together.
 
@@ -225,3 +226,49 @@ node --test tests/*.test.mjs
 ```
 
 For browser integration coverage, build the image engine, serve `web`, and run `node tests/image_layers.browser.cjs` with Playwright installed. The test covers text, drawing and shape layers, ordering, visibility, undo/redo, project reopening, and image export. Run `node tests/photo_layers.browser.cjs` for photo imports, transform handles, mask painting, adjustment ordering, styles, project reopening, and export, and `node tests/studio_tools.browser.cjs` for selections, glows and bevels, groups and clipping, guides, snapping and alignment, typography and imported fonts, retouching, and their project round trip. With the PDF engine built, `node tests/pdf_editor.browser.cjs` opens `tests/fixtures/form.pdf` and covers forms, comments and replies, Fill & Sign, added text and images, page organizing and extraction, search, redaction, properties, password protection, save and reopen, and sending a page to Image studio. Set `DARKROOM_URL` to test another preview URL.
+
+## Illustrator workspace
+
+Choose **Illustrator** in the top-left workspace menu. This is a native Darkroom
+vector-editing surface backed by [Vectorcraft](https://github.com/storytold/vectorcraft)
+Rust libraries. Cargo downloads the libraries and pins their revision in
+`illustrator/Cargo.lock`; Darkroom does not embed Vectorcraft's desktop UI.
+
+`web/illustrator/ui.js` owns the browser tools, controls and selection overlay.
+It sends commands to `illustrator/src/lib.rs`, a small WebAssembly bridge to
+Vectorcraft's document model, geometry, text, undo history and file encoders.
+Artwork is displayed as an SVG image; imported SVG markup is never inserted into
+the page's DOM. The engine loads when the workspace first opens, and artwork
+remains in memory when switching workspaces. Download projects before closing
+or reloading; a download is not an automatic save to the original file.
+
+- **Tools:** Selection (V) with move, resize (Shift keeps proportions) and a rotate handle (Shift snaps to 15°); Direct Selection (A) to drag anchor points and their handles, Shift-click several points, Alt/Option-click a point to switch it between corner and smooth or a segment to add a point, and Delete to remove points; Pen (P), Pencil (N), Line (\\), Rectangle (M, optional corner radius), Ellipse (L), Polygon and Star (drag from the centre); Text (T); Eyedropper (I) to copy an object's fill, stroke and weight; Hand (H, or hold Space). Ctrl/Cmd+scroll zooms around the pointer.
+- **Appearance:** solid, linear and radial gradient fills, stroke colour and weight, swatches (Shift-click for stroke), opacity, 16 blend modes, swap fill and stroke (Shift+X), and stroke caps, corners, dashes and arrowheads. New objects use the current settings; selecting an object loads its paint, as in Illustrator.
+- **Arrange:** exact position and size, rotate by any angle, flip, arrange front and back, align edges and centres to the selection or the artboard (a single object aligns to the artboard), and distribute three or more objects. Moving snaps to the artboard's edges and centre and to other objects' edges and centres; hold Alt/Option to move freely.
+- **Objects:** group, pathfinder (unite, subtract, intersect, exclude, divide), clipping masks, compound paths, outline stroke, offset path, simplify, expand, and lock, hide, unlock all and show all.
+- **Type:** Lato, Rubik, Caladea and Liberation Mono in their regular, bold and italic styles, with size, tracking and alignment; Create Outlines turns text into shapes.
+- **Layers and artboards:** new, rename, reorder and delete layers, with per-object visibility and locking; add, rename, resize, fit and delete artboards.
+- **Files:** open SVG, Vectorcraft, PDF and Illustrator files; place pictures and other artwork; save an editable `.vectorcraft` project; export the current artboard as SVG, PDF, or PNG and JPEG at 1×, 2× or 4×; close documents; or send the artboard to Image studio for retouching.
+- Shortcuts follow Illustrator: Ctrl/Cmd+Z / Shift+Z undo and redo, Ctrl/Cmd+C / X / V clipboard, Ctrl/Cmd+D duplicate, Ctrl/Cmd+G / Shift+G group, Ctrl/Cmd+[ / ] arrange (with Shift: to back/front), Ctrl/Cmd+J join, Ctrl+7 / 8 clipping mask and compound path (with Alt: release), Ctrl+2 / 3 lock and hide (with Alt: unlock and show all; browsers keep Cmd+digit for switching tabs), Ctrl/Cmd+Shift+O create outlines, Ctrl/Cmd+0 fit, arrow keys nudge (Shift: 10 pt), D default colours.
+
+Open local SVG, Vectorcraft and supported PDF/Illustrator files. Save an editable
+`.vectorcraft` project, or export artwork through the format selector. Support for
+Illustrator files depends on the data Vectorcraft can import; this is not a
+complete replacement for every Adobe Illustrator feature.
+
+The vector engine has its own Cargo workspace because its PDF backend patches
+differ from the existing PDF editor's. Build it with:
+
+```sh
+cargo test --locked --manifest-path illustrator/Cargo.toml
+cargo build --locked --release --target wasm32-unknown-unknown --manifest-path illustrator/Cargo.toml
+wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir web/illustrator/pkg illustrator/target/wasm32-unknown-unknown/release/darkroom_illustrator.wasm
+```
+
+The engine is built for size (`opt-level = "z"`): it is about 10 MB to download compressed and loads the first time the workspace opens. The bundled type families are fetched from `web/fonts/` after it starts.
+
+Use wasm-bindgen-cli 0.2.127, matching this engine's manifest and lockfile. The
+Pages workflow builds it alongside the other engines. The browser integration
+suite is `node tests/illustrator_editor.browser.cjs`, with the same environment
+variables as the Office browser test. Vectorcraft's MIT/Apache-2.0 notices and PDF
+backend notices ship in `web/illustrator/licenses/`.

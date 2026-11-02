@@ -3,3 +3,6 @@
 /dist
 /web/pdf/pkg
 /web/office/pkg
+
+/illustrator/target
+/web/illustrator/pkg

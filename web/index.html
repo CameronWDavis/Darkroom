@@ -33,11 +33,85 @@
       <button class="btn selected" id="mode-image" aria-pressed="true"><span>◈ Image studio</span><small>Develop, retouch & design</small></button>
       <button class="btn" id="mode-pdf" aria-pressed="false"><span>▤ Edit PDF</span><small>Organize, annotate & sign</small></button>
       <button class="btn" id="mode-video" aria-pressed="false"><span>▷ Video studio</span><small>Cut, grade & mix</small></button>
+      <button class="btn" id="mode-illustrator" aria-pressed="false"><span>✧ Illustrator</span><small>Paths, shapes & vector design</small></button>
       <button class="btn" id="mode-office" aria-pressed="false"><span>▦ Office sheets</span><small>Calculate, organize & analyze</small></button>
     </div>
   </div>
   <span id="workspace-hint">Develop, retouch, and refine</span>
 </nav>
+<section id="illustrator-workspace" hidden aria-label="Illustrator vector workspace">
+  <div class="i-filebar"><div><strong>Illustrator</strong><span>VECTOR STUDIO</span></div><div class="i-file-actions">
+    <button class="btn sm" id="i-new">New document</button><button class="btn sm" id="i-open">Open artwork</button><button class="btn sm" id="i-place" disabled title="Place a picture or another artwork file">Place…</button><button class="btn sm" id="i-save" disabled>Save project</button><button class="btn sm ghost" id="i-close" disabled title="Close this document">Close</button>
+    <select id="i-export-format" aria-label="Vector export format"><option value="svg">SVG</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="pdf">PDF</option></select><select id="i-export-scale" aria-label="Raster export scale" hidden><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select><button class="btn sm btn-key" id="i-export" disabled>Export</button><button class="btn sm" id="i-to-image" disabled title="Open this artboard in Image studio">To Image studio</button>
+  </div></div>
+  <div id="i-loading" class="i-empty"><h2>Make something that scales.</h2><p id="i-load-message" role="status">Loading the vector engine…</p><button id="i-retry" class="btn" hidden>Try again</button></div>
+  <div id="i-editor" hidden>
+    <nav class="i-tools" aria-label="Vector drawing tools">
+      <button class="btn selected" data-itool="select" aria-pressed="true" title="Selection (V)">↖<small>Select</small></button>
+      <button class="btn" data-itool="direct" aria-pressed="false" title="Direct Selection (A): drag anchor points and handles">⇱<small>Direct</small></button>
+      <button class="btn" data-itool="pen" aria-pressed="false" title="Pen (P): click anchors, drag for curves, Enter to finish">✒<small>Pen</small></button>
+      <button class="btn" data-itool="pencil" aria-pressed="false" title="Pencil (N)">✎<small>Pencil</small></button>
+      <button class="btn" data-itool="line" aria-pressed="false" title="Line Segment (\)">╱<small>Line</small></button>
+      <button class="btn" data-itool="rectangle" aria-pressed="false" title="Rectangle (M)">▭<small>Rectangle</small></button>
+      <button class="btn" data-itool="ellipse" aria-pressed="false" title="Ellipse (L)">◯<small>Ellipse</small></button>
+      <button class="btn" data-itool="polygon" aria-pressed="false" title="Polygon: drag from the centre">⬡<small>Polygon</small></button>
+      <button class="btn" data-itool="star" aria-pressed="false" title="Star: drag from the centre">☆<small>Star</small></button>
+      <button class="btn" data-itool="text" aria-pressed="false" title="Text (T)">T<small>Text</small></button>
+      <button class="btn" data-itool="eyedropper" aria-pressed="false" title="Eyedropper (I): copy an object's fill and stroke">◉<small>Eyedropper</small></button>
+      <button class="btn" data-itool="hand" aria-pressed="false" title="Pan (H, or hold Space)">✋<small>Hand</small></button>
+    </nav>
+    <div class="i-center">
+      <div class="i-viewbar"><select id="i-docs" aria-label="Open vector document"></select><select id="i-artboards" aria-label="Artboard"></select><button class="btn sm" id="i-undo" title="Undo (Ctrl/Cmd+Z)">↶</button><button class="btn sm" id="i-redo" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button><span class="i-spacer"></span><label class="check i-snap"><input type="checkbox" id="i-snap" checked>Snap</label><button class="btn sm" id="i-fit" title="Fit artboard (Ctrl/Cmd+0)">Fit</button><button class="btn sm" id="i-zoom-out" aria-label="Zoom out">−</button><output id="i-zoom">100%</output><button class="btn sm" id="i-zoom-in" aria-label="Zoom in">+</button></div>
+      <div id="i-stage" tabindex="0" aria-label="Vector artboard"><div id="i-board"><img id="i-art" alt="Vector artwork" draggable="false"><svg id="i-overlay" xmlns="http://www.w3.org/2000/svg" aria-label="Drawing and selection overlay"></svg></div></div>
+      <div class="i-status"><span id="i-status" role="status">Ready</span><span id="i-dimensions"></span><span id="i-cursor"></span><span>Powered by Vectorcraft</span></div>
+    </div>
+    <aside class="i-inspector" aria-label="Vector properties">
+      <details class="i-section" open><summary>Appearance</summary>
+        <p id="i-selection-label" class="note">New object style</p>
+        <div class="i-fields"><label>Fill<input type="color" id="i-fill" value="#73b9b0"></label><label>Stroke<input type="color" id="i-stroke" value="#263b50"></label><label class="check"><input type="checkbox" id="i-no-fill">No fill</label><label class="check"><input type="checkbox" id="i-no-stroke" checked>No stroke</label><label>Stroke width<input type="number" id="i-stroke-width" min="0" max="200" step="0.5" value="2"></label><label>Opacity %<input type="number" id="i-opacity" min="0" max="100" value="100"></label></div>
+        <div class="i-fields"><label>Fill style<select id="i-fill-style"><option value="solid">Solid</option><option value="linear">Linear gradient</option><option value="radial">Radial gradient</option></select></label><label>Second color<input id="i-fill-second" type="color" value="#c7a5e9"></label><label>Blend<select id="i-blend"><option>Normal</option><option>Multiply</option><option>Screen</option><option>Overlay</option><option>Darken</option><option>Lighten</option><option>Color Dodge</option><option>Color Burn</option><option>Hard Light</option><option>Soft Light</option><option>Difference</option><option>Exclusion</option><option>Hue</option><option>Saturation</option><option>Color</option><option>Luminosity</option></select></label><label>&nbsp;<button class="btn sm" id="i-swap" type="button" title="Swap fill and stroke (Shift+X)">⇄ Swap</button></label></div>
+        <div class="i-swatches" id="i-swatches" aria-label="Swatches: click for fill, Shift-click for stroke"></div>
+      </details>
+      <details class="i-section"><summary>Stroke</summary>
+        <div class="i-fields"><label>Cap<select id="i-cap"><option value="butt">Butt</option><option value="round">Round</option><option value="square">Projecting</option></select></label><label>Corner<select id="i-join"><option value="miter">Miter</option><option value="round">Round</option><option value="bevel">Bevel</option></select></label><label class="check"><input type="checkbox" id="i-dashed">Dashed</label><label>Dash / gap (pt)<input type="number" id="i-dash" min="0.5" max="200" step="0.5" value="6"></label><label>Start arrow<select id="i-arrow-start"><option value="">None</option><option>Arrow</option><option>ArrowOpen</option><option>Triangle</option><option>Circle</option><option>Chevron</option></select></label><label>End arrow<select id="i-arrow-end"><option value="">None</option><option>Arrow</option><option>ArrowOpen</option><option>Triangle</option><option>Circle</option><option>Chevron</option></select></label></div>
+      </details>
+      <details class="i-section" open><summary>Transform</summary>
+        <div class="i-fields"><label>X<input id="i-x" type="number" step="1"></label><label>Y<input id="i-y" type="number" step="1"></label><label>Width<input id="i-width" type="number" min="1" step="1"></label><label>Height<input id="i-height" type="number" min="1" step="1"></label><label>Rotate by (°)<input id="i-angle" type="number" min="-360" max="360" step="1" value="15"></label><label>&nbsp;<button class="btn sm" id="i-rotate-by" type="button">Rotate</button></label></div>
+        <div class="i-actions"><button class="btn sm" id="i-rotate">Rotate 90°</button><button class="btn sm" id="i-duplicate">Duplicate</button><button class="btn sm" id="i-flip-h" title="Reflect across a vertical axis">Flip ↔</button><button class="btn sm" id="i-flip-v" title="Reflect across a horizontal axis">Flip ↕</button><button class="btn sm" id="i-front">Bring front</button><button class="btn sm" id="i-back">Send back</button><button class="btn sm" id="i-forward">Forward</button><button class="btn sm" id="i-backward">Backward</button></div>
+      </details>
+      <details class="i-section" open><summary>Align</summary>
+        <div class="i-align"><button class="btn sm" data-ialign="h:left" title="Align left edges">⇤</button><button class="btn sm" data-ialign="h:center" title="Align horizontal centres">↔</button><button class="btn sm" data-ialign="h:right" title="Align right edges">⇥</button><button class="btn sm" data-ialign="v:top" title="Align top edges">⤒</button><button class="btn sm" data-ialign="v:center" title="Align vertical centres">↕</button><button class="btn sm" data-ialign="v:bottom" title="Align bottom edges">⤓</button></div>
+        <div class="i-fields"><label>Align to<select id="i-align-to"><option value="selection">Selection</option><option value="artboard">Artboard</option></select></label><label>&nbsp;<span class="i-pair"><button class="btn sm" id="i-dist-h" title="Distribute horizontal centres (3 or more)">Dist ↔</button><button class="btn sm" id="i-dist-v" title="Distribute vertical centres (3 or more)">Dist ↕</button></span></label></div>
+      </details>
+      <details class="i-section" open><summary>Objects &amp; pathfinder</summary>
+        <div class="i-actions"><button class="btn sm" id="i-group">Group</button><button class="btn sm" id="i-ungroup">Ungroup</button><button class="btn sm" id="i-unite">Unite</button><button class="btn sm" id="i-subtract">Subtract</button><button class="btn sm" id="i-intersect">Intersect</button><button class="btn sm" id="i-exclude">Exclude</button><button class="btn sm" id="i-divide">Divide</button><button class="btn sm" id="i-delete">Delete</button><button class="btn sm" id="i-select-all">Select all</button><button class="btn sm" id="i-clip" title="The top object clips the others (Ctrl+7)">Clip mask</button><button class="btn sm" id="i-unclip">Release clip</button><button class="btn sm" id="i-compound" title="Ctrl+8">Compound</button><button class="btn sm" id="i-uncompound">Release compound</button><button class="btn sm" id="i-outline-stroke">Outline stroke</button><button class="btn sm" id="i-expand">Expand</button><button class="btn sm" id="i-simplify">Simplify</button><button class="btn sm" id="i-lock" title="Ctrl+2">Lock</button><button class="btn sm" id="i-unlock-all">Unlock all</button><button class="btn sm" id="i-hide" title="Ctrl+3">Hide</button><button class="btn sm" id="i-show-all">Show all</button></div>
+        <div class="i-fields"><label>Offset (pt)<input type="number" id="i-offset-amount" min="-500" max="500" step="1" value="6"></label><label>&nbsp;<button class="btn sm" id="i-offset" type="button">Offset path</button></label></div>
+      </details>
+      <details class="i-section"><summary>Shapes</summary>
+        <div class="i-fields"><label>Corner radius (pt)<input type="number" id="i-radius" min="0" max="1000" value="0"></label><label>Polygon sides<input type="number" id="i-sides" min="3" max="100" value="6"></label><label>Star points<input type="number" id="i-points" min="3" max="100" value="5"></label><label>Star inner (%)<input type="number" id="i-inner" min="5" max="95" value="45"></label></div>
+        <p class="note">Applies to new shapes. Shift-drag draws squares, circles and upright polygons; Line snaps to 45°.</p>
+      </details>
+      <details class="i-section" open><summary>Text</summary>
+        <label class="i-field">Content<textarea id="i-text" rows="2" maxlength="2000" placeholder="Click the artboard with Text to place"></textarea></label>
+        <div class="i-fields"><label>Font<select id="i-font"><option>Lato</option></select></label><label>Style<select id="i-font-style"><option>Regular</option></select></label><label>Font size<input id="i-font-size" type="number" min="6" max="300" value="36"></label><label>Tracking<input id="i-tracking" type="number" min="-500" max="2000" step="10" value="0"></label><label>Align<select id="i-justify"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label><label>&nbsp;<button class="btn sm" id="i-outlines" type="button" title="Convert text to shapes (Ctrl/Cmd+Shift+O)">Create outlines</button></label></div>
+        <button class="btn sm wide" id="i-update-text">Update selected text</button>
+      </details>
+      <details class="i-section" open><summary>Layers &amp; objects</summary>
+        <div class="i-actions three"><button class="btn sm" id="i-layer-new" title="New layer">+ Layer</button><button class="btn sm" id="i-layer-up" title="Move the current layer up">Up</button><button class="btn sm" id="i-layer-down" title="Move the current layer down">Down</button></div>
+        <div class="i-fields"><label>Current layer<input id="i-layer-name" maxlength="100"></label><label>&nbsp;<button class="btn sm" id="i-layer-delete" type="button">Delete layer</button></label></div>
+        <div id="i-layers"></div>
+      </details>
+      <details class="i-section"><summary>Artboards</summary>
+        <div class="i-fields"><label>Name<input id="i-ab-name" maxlength="100"></label><label>&nbsp;<button class="btn sm" id="i-ab-fit" type="button" title="Fit the artboard to its artwork">Fit to art</button></label><label>Width (pt)<input id="i-ab-width" type="number" min="1" max="16000"></label><label>Height (pt)<input id="i-ab-height" type="number" min="1" max="16000"></label></div>
+        <div class="i-actions"><button class="btn sm" id="i-ab-new">+ Artboard</button><button class="btn sm" id="i-ab-delete">Delete artboard</button></div>
+      </details>
+      <p class="note">Shift-click to select several objects. Direct Selection: drag points and handles, Shift-click for several, Alt-click a point to switch corner/smooth, Alt-click a segment to add a point. Alt while moving skips snapping. Space-drag pans; Ctrl/Cmd+scroll zooms.</p>
+    </aside>
+  </div>
+  <input id="i-file" type="file" accept=".svg,.vectorcraft,.pdf,.ai,.eps" hidden>
+  <input id="i-place-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,.svg,.pdf,.ai,.eps" hidden>
+  <dialog id="i-new-dialog"><form method="dialog"><h2>New artboard</h2><label class="i-field">Name<input id="i-new-name" value="Untitled artwork" maxlength="100" required></label><div class="i-fields"><label>Width (pt)<input id="i-new-width" type="number" min="10" max="10000" value="960" required></label><label>Height (pt)<input id="i-new-height" type="number" min="10" max="10000" value="640" required></label></div><div class="sheet-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-key" value="create">Create</button></div></form></dialog>
+</section>
 <section id="office-workspace" hidden aria-label="Office sheets">
   <div class="o-filebar">
     <div><strong>Office sheets</strong><span class="o-local">LOCAL WORKBOOKS</span></div>
@@ -812,6 +886,7 @@
 <script type="module" src="video.js"></script>
 <script type="module" src="pdf/ui.js"></script>
 <script type="module" src="office/ui.js"></script>
+<script type="module" src="illustrator/ui.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

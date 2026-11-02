@@ -6,8 +6,8 @@ import { startVideo, pauseVideo, isExporting } from "./video/ui.js";
 
 const $ = (id) => document.getElementById(id);
 
-const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix", office: "Spreadsheets, formulas, and everyday office work" };
-const LABELS = { image: "Image studio", pdf: "Edit PDF", video: "Video studio", office: "Office sheets" };
+const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix", office: "Spreadsheets, formulas, and everyday office work", illustrator: "Draw, shape, and compose vector artwork" };
+const LABELS = { image: "Image studio", pdf: "Edit PDF", video: "Video studio", office: "Office sheets", illustrator: "Illustrator" };
 const menu = $("workspace-menu"), trigger = $("workspace-menu-button");
 function closeMenu(focus = false) { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); if (focus) trigger.focus(); }
 trigger.onclick = () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded", String(!menu.hidden)); };
@@ -34,6 +34,7 @@ function switchWorkspace(mode) {
   $("pdf-workspace").hidden = mode !== "pdf";
   $("video-workspace").hidden = !isVideo;
   $("office-workspace").hidden = mode !== "office";
+  $("illustrator-workspace").hidden = mode !== "illustrator";
   for (const name of Object.keys(HINTS)) {
     $("mode-" + name).classList.toggle("selected", name === mode);
     $("mode-" + name).setAttribute("aria-pressed", String(name === mode));
@@ -50,3 +51,5 @@ $("mode-image").onclick = () => switchWorkspace("image");
 $("mode-video").onclick = () => switchWorkspace("video");
 $("mode-pdf").onclick = () => switchWorkspace("pdf");
 $("mode-office").onclick = () => switchWorkspace("office");
+
+$("mode-illustrator").onclick = () => switchWorkspace("illustrator");
