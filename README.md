@@ -1,6 +1,6 @@
 # Darkroom — Browser Creative & Office Studio
 
-Darkroom is an in-browser spreadsheet, video, image and PDF editor for editing photos, retouching images, marking up and signing documents, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
+Darkroom is an in-browser spreadsheet, video, image, vector, word-processing and PDF editor for editing photos, retouching images, writing and formatting documents, marking up and signing PDFs, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, a Word-style document editor, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
 
 Import files from your computer, make your edits, and export the result—all processing happens in your browser. Your images and videos are never uploaded to a server.
 
@@ -272,3 +272,45 @@ Pages workflow builds it alongside the other engines. The browser integration
 suite is `node tests/illustrator_editor.browser.cjs`, with the same environment
 variables as the Office browser test. Vectorcraft's MIT/Apache-2.0 notices and PDF
 backend notices ship in `web/illustrator/licenses/`.
+
+## Document editor workspace
+
+Choose **Document editor** in the top-left workspace menu. It is a Word-style
+word processor backed by [WordCraft](https://github.com/storytold/wordcraft)
+Rust libraries (© the WordCraft contributors, MIT OR Apache-2.0). Cargo downloads
+them and pins their revision in `document/Cargo.lock`; Darkroom does not embed
+WordCraft's desktop UI, and the WordCraft and ArtCraft names and logos are not used.
+
+`document/src/lib.rs` is a small WebAssembly bridge that keeps one WordCraft
+editing session in the page: it runs commands, reports the caret, selection and
+formatting, rasterises pages and reads and writes files. `web/document/ui.js`
+owns the ribbon, keyboard and mouse input, and the caret and selection overlay;
+the pages themselves are drawn by WordCraft's layout and renderer, so what you
+see is what prints and exports. Documents stay in memory when switching
+workspaces. Download them before closing or reloading.
+
+- **Writing:** type directly on the page; click to place the caret, drag to select, double-click for a word and triple-click for a paragraph; Shift+arrows extend the selection. Word's keyboard shortcuts work (Ctrl/Cmd+B / I / U, Ctrl/Cmd+Enter page break, Ctrl/Cmd+Shift+L bullets, Ctrl/Cmd+Shift+E track changes, F7 spelling and so on). Copy, cut and paste use the system clipboard and keep formatting; pasted or dropped pictures are inserted.
+- **Home:** undo and redo, Format Painter, paragraph styles, fonts and sizes, bold, italic, underline, strikethrough, subscript and superscript, font colour, highlight, change case, clear formatting, bullets, numbering and multilevel lists, indents, alignment, line spacing, borders and shading, sort, formatting marks, and find and replace.
+- **Insert:** cover page, blank page and page break, tables, pictures, shapes, text boxes, links, headers, footers and page numbers, date, and symbols. Double-click the top or bottom margin to edit the header or footer; click the body or press Esc to return.
+- **Layout and Design:** margins, orientation, paper size, columns, breaks, line numbers, hyphenation, vertical alignment, paragraph indents and spacing, text wrapping and arrangement of objects, style sets, paragraph spacing presets, themes, watermarks, page colour and page borders.
+- **References and Review:** table of contents, footnotes and endnotes, captions and table of figures, citation styles and bibliography, field updates; spelling and grammar, word count, proofing language, comments, track changes, and accepting or rejecting changes.
+- **View:** zoom (or Ctrl/Cmd+scroll, and page width on phones), print, web and draft layouts, formatting marks, dark page and field codes.
+- **All commands:** all of WordCraft's 650+ commands, searchable by name or ribbon location, can be run with JSON parameters, so features without a ribbon control here (mail merge, equations, SmartArt, outlining, macros and more) are still available.
+- **Files:** new blank, letter, resume, report or sample documents; open Word (`.docx`, `.doc`, `.dotx`, Word XML), OpenDocument, RTF, HTML, Markdown and text files (password-protected Word documents ask for the password); save as `.docx` (Ctrl/Cmd+S); export PDF (Ctrl/Cmd+P), ODT, RTF, HTML, Markdown or plain text. Several documents can be open at once.
+
+File fidelity follows WordCraft, which is in alpha: everyday documents round-trip
+well, but this is not a complete replacement for every Microsoft Word feature.
+Fonts the document names but the browser engine does not have are substituted;
+the studio's Rubik, Caladea and Liberation Mono families are added when the
+workspace opens.
+
+The document engine has its own Cargo workspace (WordCraft needs Rust 1.95 and
+its own PDF backend patch). Build it with:
+
+```sh
+cargo test --locked --manifest-path document/Cargo.toml
+cargo build --locked --release --target wasm32-unknown-unknown --manifest-path document/Cargo.toml
+wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir web/document/pkg document/target/wasm32-unknown-unknown/release/darkroom_document.wasm
+```
+
+The engine is built for size: it is about 7 MB to download compressed and loads the first time the workspace opens. Use wasm-bindgen-cli 0.2.127. The browser integration suite is `node tests/document_editor.browser.cjs`, with the same environment variables as the other browser tests. WordCraft's MIT/Apache-2.0 notices and the bundled fonts' OFL licences ship in `web/document/licenses/`.
