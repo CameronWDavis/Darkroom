@@ -15,6 +15,8 @@ let wasm, ed, curveLut;
 let LIMITS = null;          // from the engine; see src/limits.rs
 let layers = [];            // [{id, name, width, height, opCount, bytes}]
 let activeId = null;
+/** Edits since the project was last saved or opened, to warn before closing the page. */
+let unsaved = false;
 let adjust = new Map();     // id -> adjustment struct
 let history = new Map();    // id -> {undo: [], redo: [], trimmed}
 let thumbUrls = new Map();  // id -> object URL (revoked on replace/remove)
@@ -1330,6 +1332,7 @@ function pushHistory(label = "Edit", id = activeId) {
   h.undo.push({ state: snap(adjust.get(id)), label });
   if (h.undo.length > HISTORY_CAP) { h.undo.shift(); h.trimmed = true; }
   h.redo.length = 0;
+  unsaved = true;
   updateHistoryButtons();
 }
 
@@ -1340,6 +1343,7 @@ function shift(from, to) {
   const e = h[from].pop();
   h[to].push({ state: snap(adjust.get(activeId)), label: e.label });
   adjust.set(activeId, e.state);
+  unsaved = true;
   return true;
 }
 
@@ -2878,6 +2882,7 @@ async function openProject(file) {
   adjust.clear();
   history.clear();
   activeId = null;
+  unsaved = false;
 
   try { layers = JSON.parse(ed.layers_json()); } catch (e) { return fail(e); }
   for (const l of layers) adjust.set(l.id, parseOps(JSON.parse(ed.get_ops(l.id))));
@@ -2902,7 +2907,12 @@ $("btn-save").addEventListener("click", async () => {
   const ok = await putFile(new Blob([bytes], { type: "application/zip" }), "project.darkroom", {
     description: "Darkroom project", accept: { "application/zip": [".darkroom"] },
   });
-  if (ok) say("Project saved. Nothing was written to this browser.");
+  if (ok) { unsaved = false; say("Project saved. Nothing was written to this browser."); }
+});
+
+// Closing or reloading with unsaved image edits asks first (the browser words the prompt itself).
+window.addEventListener("beforeunload", (e) => {
+  if (unsaved && adjust.size) { e.preventDefault(); e.returnValue = ""; }
 });
 
 /** Writes to a location the user picks. Falls back to a download on browsers

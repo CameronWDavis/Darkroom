@@ -29,6 +29,18 @@ jobs:
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           rustup default stable
 
+      # Keeps compiled dependencies (and the installed wasm-bindgen-cli) between runs, so a build
+      # recompiles only what changed. Each engine with its own Cargo workspace has its own target.
+      # Only main saves the cache; pull requests reuse it without overwriting it.
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            illustrator -> target
+            document -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
       - name: Check engines and JavaScript
         run: |
           cargo test --locked --workspace

@@ -27,6 +27,8 @@ const h = (tag, props = {}, ...kids) => {
 
 let project = newProject();
 const history = new History(100);
+/** The sequence as last saved, opened or started, to warn before closing with changes. */
+let savedJSON = serialize(project);
 let engine;
 let selected = null;
 let tool = "select";
@@ -706,7 +708,7 @@ function renderInspector() {
         { t: "note", text: `Output ${w} × ${hh} · ${project.v1.length} clips · ${project.v2.length} titles & graphics · ${project.a2.length} audio · ${timecode(engine.duration(), s.fps)}` },
         { t: "buttons", buttons: [["New sequence", () => {
           if (!project.media.length || confirm("Start a new, empty sequence? Unsaved work in this one will be lost.")) {
-            engine.reset(); project = newProject(); history.clear(); selected = null; changed();
+            engine.reset(); project = newProject(); history.clear(); selected = null; savedJSON = serialize(project); changed();
           }
         }]] },
       ], target),
@@ -852,6 +854,7 @@ async function openProject(file) {
   project = next;
   history.clear();
   selected = null;
+  savedJSON = serialize(project);
   changed();
   fitTimeline();
   const n = project.media.length;
@@ -981,7 +984,7 @@ function bind() {
   $("file-vproject").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) openProject(f); };
   $("v-save").onclick = async () => {
     const ok = await putFile(new Blob([serialize(project)], { type: "application/json" }), "sequence.drvideo.json", "Darkroom video project", { "application/json": [".json"] });
-    if (ok) status("Project saved. It references your media by name; keep the files to relink them later.");
+    if (ok) { savedJSON = serialize(project); status("Project saved. It references your media by name; keep the files to relink them later."); }
   };
   $("v-srt-in").onclick = () => $("file-srt").click();
   $("file-srt").onchange = async (e) => {
@@ -1083,6 +1086,11 @@ function bind() {
 }
 
 export function isExporting() { return !!engine?.exporting; }
+
+// Leaving mid-export or with unsaved edits asks first (the browser words the prompt itself).
+window.addEventListener("beforeunload", (e) => {
+  if (isExporting() || serialize(project) !== savedJSON) { e.preventDefault(); e.returnValue = ""; }
+});
 
 export function pauseVideo() { engine?.pause(); }
 
