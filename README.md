@@ -158,7 +158,7 @@ Export plays the sequence in real time through the same GPU compositor as the pr
 
 All media processing runs locally in the browser. Darkroom does not upload your files or automatically save media or edits to browser storage. PDFs are opened, edited and saved inside the page, and their passwords never leave it.
 
-Web fonts are loaded from Google Fonts, so the page can make network requests for typography. Your media remains on your machine.
+The page makes no requests to other sites: its interface fonts are served from `web/fonts/ui/`, and a Content-Security-Policy in `index.html` allows scripts, styles, fonts and connections only from Darkroom's own origin, so a bug or a malicious file cannot send your work anywhere. Your media remains on your machine.
 
 ## Build and run locally
 
@@ -212,6 +212,8 @@ See GitHub's [custom Pages workflow documentation](https://docs.github.com/en/pa
 The layer and live-text workflow was inspired by [PhotoCraft](https://github.com/storytold/photocraft). This implementation uses Darkroom's own operation pipeline; it does not embed PhotoCraft's engine or copy its source code.
 
 [Lato](https://www.latofonts.com/) Regular and Bold are bundled with the image engine for consistent local rendering. Copyright © 2010–2014 tyPoland Łukasz Dziedzic; distributed under the [SIL Open Font License](web/fonts/OFL.txt). Font files were obtained from the [Google Fonts Lato directory](https://github.com/google/fonts/tree/main/ofl/lato). Text is never sent to a font service.
+
+The interface uses [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (© 2022 The Bricolage Grotesque Project Authors), [Instrument Sans](https://github.com/Instrument/instrument-sans) (© 2022 The Instrument Sans Project Authors) and [IBM Plex Mono](https://github.com/IBM/plex) (© 2017 IBM Corp.), all under the SIL Open Font License (`web/fonts/ui/OFL-*.txt`). The files are the Latin and Latin Extended subsets distributed by Google Fonts, hosted with the site.
 
 The image studio's other text families are loaded from `web/fonts/` the first time they are used: [Rubik](https://github.com/googlefonts/rubik) (© 2015 Hubert & Fischer, [SIL Open Font License](web/fonts/Rubik-OFL.txt)), [Caladea](https://github.com/huertatipografica/Caladea) (© 2012 Huerta Tipográfica, [Apache License 2.0](web/fonts/Caladea-LICENSE.txt)), and [Liberation Mono](https://github.com/liberationfonts/liberation-fonts) (© 2010 Google Corporation, © 2012 Red Hat, Inc., [SIL Open Font License](web/fonts/LiberationMono-OFL.txt)). The files are the unmodified versions distributed with LibreOffice.
 
