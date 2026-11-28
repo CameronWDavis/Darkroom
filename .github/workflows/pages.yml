@@ -26,8 +26,10 @@ jobs:
 
       - name: Set up Rust
         run: |
-          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
-          rustup default stable
+          # An exact version, not "stable": the build cache is keyed by it, so it only starts over
+          # when this line is changed on purpose. WordCraft needs 1.95 or newer.
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
 
       # Keeps compiled dependencies (and the installed wasm-bindgen-cli) between runs, so a build
       # recompiles only what changed. Each engine with its own Cargo workspace has its own target.
