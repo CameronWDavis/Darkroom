@@ -30,6 +30,10 @@ jobs:
           # when this line is changed on purpose. WordCraft needs 1.95 or newer.
           rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.100.1
+          # The cache key also covers every installed toolchain, so drop the runner image's own
+          # (it changes whenever GitHub updates the image).
+          rustup toolchain list | awk '{print $1}' | grep -v '^1\.100\.1-' | xargs -r -n1 rustup toolchain uninstall
+          rustup toolchain list
 
       # Keeps compiled dependencies (and the installed wasm-bindgen-cli) between runs, so a build
       # recompiles only what changed. Each engine with its own Cargo workspace has its own target.
