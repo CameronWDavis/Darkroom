@@ -18,6 +18,9 @@ const LOOKAHEAD = 1.5;     // seconds of upcoming clips to prepare while playing
 const VIDEO_SLOTS = 4;     // two for a transition, two preparing
 const AUDIO_SLOTS = 4;
 const DRIFT = 0.2;         // seconds a playing decoder may wander before a re-seek
+const NUDGE = 0.04;        // smaller drift is corrected by speeding up or slowing down instead
+const MAX_NUDGE = 0.03;    // at most 3% faster or slower, too little to hear
+const MAX_STALL = 3000;    // ms the timeline waits for a buffering shot before moving on without it
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 const hexRgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => x / 255); };
@@ -232,9 +235,31 @@ export class Engine {
       }
     }
     this.sync(p, this.t);
+    if (this.playing) this.follow();
     this.renderer.draw(this.build(p, this.t, w, h));
     this.onTick?.(this.t, this.playing);
     if (this.playing) this.requestRender();
+  }
+
+  /**
+   * While playing, the timeline keeps time with the shot on screen rather than the page's clock.
+   * The sound card and the computer's clock drift apart, and pulling the shot back to the page
+   * clock replays a moment of its sound. While the shot buffers, the timeline waits for it.
+   */
+  follow() {
+    const lead = (this.vneeds || []).find((n) => n.active && n.slot && !n.slot.el.paused);
+    const now = performance.now();
+    if (!lead) { this.stallSince = 0; return; }
+    const el = lead.slot.el;
+    if (el.seeking || el.readyState < 3) {
+      this.stallSince ||= now;
+      if (now - this.stallSince < MAX_STALL) this.clock = { t: this.t, wall: now };
+      return;
+    }
+    this.stallSince = 0;
+    if (lead.atEnd) return;
+    const ahead = (el.currentTime - lead.target) / lead.rate;
+    if (Math.abs(ahead) < DRIFT) this.clock = { t: this.t + ahead, wall: now };
   }
 
   /** Points the decoder pool at the clips around `t`, and sets their gain. */
@@ -261,11 +286,16 @@ export class Engine {
         const el = s.el;
         el.playbackRate = n.rate;
         if (this.playing && n.active) {
-          if (el.paused) {
+          if (el.ended && n.atEnd) {
+            // Its last frame is up and the cut is a moment away: playing an ended element
+            // would restart it from the beginning.
+          } else if (el.paused) {
             if (Math.abs(el.currentTime - n.target) > 0.05) el.currentTime = n.target;
             el.play().catch(() => {});
-          } else if (Math.abs(el.currentTime - n.target) > DRIFT) {
-            el.currentTime = n.target;
+          } else {
+            const ahead = (el.currentTime - n.target) / n.rate;
+            if (Math.abs(ahead) > DRIFT) el.currentTime = n.target;
+            else if (Math.abs(ahead) > NUDGE) el.playbackRate = n.rate * (1 - clamp(ahead, -MAX_NUDGE, MAX_NUDGE));
           }
         } else {
           if (!el.paused) el.pause();
@@ -286,9 +316,11 @@ export class Engine {
       const next = lay[e.index + 1];
       const np = next ? transitionProgress(next, t) : null;
       if (np !== null) g *= Math.cos((np * Math.PI) / 2);
+      const source = sourceTime(e, Math.max(t, e.start));
       vneeds.push({
         id: c.id, mediaId: c.mediaId, active, gain: g, rate: c.speed,
-        target: clamp(sourceTime(e, Math.max(t, e.start)), c.in, Math.max(c.in, c.out - 0.001)),
+        target: clamp(source, c.in, Math.max(c.in, c.out - 0.001)),
+        atEnd: source >= c.out - 0.05,
       });
     }
     assign(this.vslots, vneeds);
@@ -303,6 +335,7 @@ export class Engine {
         id: it.id, mediaId: it.mediaId, rate: 1, active: t >= it.start && t < end,
         gain: (it.volume / 100) * fadeGain(local, len, it.fadeIn, it.fadeOut),
         target: clamp(it.in + Math.max(0, local), it.in, it.out),
+        atEnd: it.in + local >= it.out - 0.05,
       });
     }
     assign(this.aslots, aneeds);
