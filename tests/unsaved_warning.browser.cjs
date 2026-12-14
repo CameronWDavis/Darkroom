@@ -36,8 +36,9 @@ const assert = require('node:assert/strict');
   // The other workspaces already track their documents.
   results.documentEdited=await asks('document',async p=>{await p.waitForSelector('#d-editor:not([hidden])',{timeout:90000});await p.waitForFunction(()=>document.activeElement?.id==='d-input');await p.keyboard.type('Draft');});
   results.officeEdited=await asks('office',async p=>{await p.waitForSelector('#o-editor:not([hidden])',{timeout:90000});await p.fill('#o-address','A1');await p.press('#o-address','Enter');await p.fill('#o-input','42');await p.click('#o-commit');});
+  results.slidesEdited=await asks('slides',async p=>{await p.waitForSelector('#sl-editor:not([hidden])',{timeout:90000});await p.click('#sl-new-slide');});
   console.log(JSON.stringify(results));
-  assert.deepEqual(results,{imageImportOnly:false,imageEdited:true,imageSaved:false,videoUntouched:false,videoEdited:true,videoSaved:false,documentEdited:true,officeEdited:true});
-  console.log('PASS: unsaved-work warnings in Image, Video, Document and Office; none without changes or after saving.');
+  assert.deepEqual(results,{imageImportOnly:false,imageEdited:true,imageSaved:false,videoUntouched:false,videoEdited:true,videoSaved:false,documentEdited:true,officeEdited:true,slidesEdited:true});
+  console.log('PASS: unsaved-work warnings in Image, Video, Document, Office and Slides; none without changes or after saving.');
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

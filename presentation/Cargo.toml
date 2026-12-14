@@ -13,13 +13,15 @@ description = "Darkroom's Presentation studio engine: a WebAssembly bridge over 
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-wasm-bindgen = "=0.2.127"
 serde_json = "1"
-console_error_panic_hook = "0.1"
 base64 = "0.22"
 # DeckCraft (MIT OR Apache-2.0), pinned to one commit: its API is still 0.x.
 deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "053061d820d1b5d1a029e56173d884587eb89348" }
 deckcraft-text = { git = "https://github.com/storytold/deckcraft", rev = "053061d820d1b5d1a029e56173d884587eb89348" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.127"
+console_error_panic_hook = "0.1"
 
 # DeckCraft's own [patch] table does not apply to projects that depend on it,
 # so the engine repeats the entry its PDF writer needs, at the same commit.

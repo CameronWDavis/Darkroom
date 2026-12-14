@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Darkroom — Free Photo, PDF, Video &amp; Document Editor Online</title>
-<meta name="description" content="Edit photos, PDFs, video, vector art, spreadsheets and Word documents free in your browser. No sign-up and no uploads: your files never leave your device.">
+<title>Darkroom — Free Photo, PDF, Video, Slides &amp; Document Editor Online</title>
+<meta name="description" content="Edit photos, PDFs, video, vector art, spreadsheets, Word documents and PowerPoint slides free in your browser. No sign-up and no uploads: your files never leave your device.">
 <link rel="canonical" href="https://darkroom.build/">
 <meta name="theme-color" content="#1b1c1f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Darkroom">
 <meta property="og:url" content="https://darkroom.build/">
-<meta property="og:title" content="Darkroom — Free Photo, PDF, Video & Document Editor Online">
-<meta property="og:description" content="A private creative and office studio in your browser: photo editing, PDF editing and signing, video editing, vector design, spreadsheets and documents. Nothing is uploaded.">
+<meta property="og:title" content="Darkroom — Free Photo, PDF, Video, Slides & Document Editor Online">
+<meta property="og:description" content="A private creative and office studio in your browser: photo editing, PDF editing and signing, video editing, vector design, spreadsheets, documents and presentations. Nothing is uploaded.">
 <meta property="og:image" content="https://darkroom.build/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
   "@type": "WebApplication",
   "name": "Darkroom",
   "url": "https://darkroom.build/",
-  "description": "Free in-browser photo, PDF, video, vector, spreadsheet and document editor. Files are processed on your device and never uploaded.",
+  "description": "Free in-browser photo, PDF, video, vector, spreadsheet, document and presentation editor. Files are processed on your device and never uploaded.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any (web browser)",
   "browserRequirements": "Requires a modern browser with WebAssembly",
@@ -36,7 +36,8 @@
     "Multi-track video editing with titles, color grading and audio",
     "Vector illustration with pen, shapes, type and pathfinder",
     "Spreadsheets with formulas and Excel import and export",
-    "Word processing with Word, ODT, PDF and Markdown files"
+    "Word processing with Word, ODT, PDF and Markdown files",
+    "Presentations with PowerPoint import and export, themes, transitions and a slide show"
   ],
   "image": "https://darkroom.build/social.png"
 }
@@ -76,6 +77,7 @@
       <button class="btn" id="mode-video" aria-pressed="false"><span>▷ Video studio</span><small>Cut, grade & mix</small></button>
       <button class="btn" id="mode-illustrator" aria-pressed="false"><span>✧ Illustrator</span><small>Paths, shapes & vector design</small></button>
       <button class="btn" id="mode-document" aria-pressed="false"><span>¶ Document editor</span><small>Write, format & review</small></button>
+      <button class="btn" id="mode-slides" aria-pressed="false"><span>▣ Slides</span><small>Presentations & PowerPoint decks</small></button>
       <button class="btn" id="mode-office" aria-pressed="false"><span>▦ Office sheets</span><small>Calculate, organize & analyze</small></button>
     </div>
   </div>
@@ -221,6 +223,74 @@
   </div>
   <input id="d-file" type="file" accept=".docx,.docm,.dotx,.dotm,.doc,.odt,.rtf,.html,.htm,.md,.markdown,.txt,.xml" hidden>
   <input id="d-picture-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,.svg" hidden>
+</section>
+<section id="slides-workspace" hidden aria-label="Slides">
+  <div class="d-filebar"><div><strong>Slides</strong><span class="sl-kicker">PRESENTATIONS</span></div><div class="d-file-actions">
+    <select id="sl-template" aria-label="New presentation from"><option value="">Blank presentation</option></select><button class="btn sm" id="sl-new" disabled>New</button><button class="btn sm" id="sl-open" disabled>Open…</button>
+    <select id="sl-docs" aria-label="Open presentations" disabled></select><button class="btn sm ghost" id="sl-close" disabled title="Close this presentation">Close</button>
+    <button class="btn sm" id="sl-save" disabled title="Save as PowerPoint (Ctrl/Cmd+S)">Save .pptx</button><button class="btn sm" id="sl-pdf" disabled>Export PDF</button>
+    <button class="btn sm btn-key" id="sl-present" disabled title="Present from the current slide (F5 from the start)">▶ Present</button>
+  </div></div>
+  <div id="sl-loading" class="d-empty"><h2>Say it with slides.</h2><p id="sl-load-message" role="status">Loading the presentation engine…</p><button id="sl-retry" class="btn" hidden>Try again</button></div>
+  <div id="sl-editor" hidden>
+    <div class="d-tabs" role="tablist" aria-label="Ribbon">
+      <button role="tab" class="d-tab" data-sltab="home" aria-selected="true">Home</button><button role="tab" class="d-tab" data-sltab="insert" aria-selected="false">Insert</button><button role="tab" class="d-tab" data-sltab="design" aria-selected="false">Design</button><button role="tab" class="d-tab" data-sltab="transitions" aria-selected="false">Transitions</button><button role="tab" class="d-tab" data-sltab="view" aria-selected="false">View</button><button role="tab" class="d-tab" data-sltab="commands" aria-selected="false">All commands</button>
+    </div>
+    <div class="d-ribbon">
+      <div role="tabpanel" data-slpanel="home">
+        <div class="d-group"><div><button class="btn sm" data-slcmd="edit.undo" id="sl-undo" title="Undo (Ctrl/Cmd+Z)">↶</button><button class="btn sm" data-slcmd="edit.redo" id="sl-redo" title="Redo (Ctrl/Cmd+Y)">↷</button><button class="btn sm" data-slcmd="format.painter" data-slstate="painter" title="Format Painter">🖌</button></div><small>Undo</small></div>
+        <div class="d-group"><div><button class="btn sm" id="sl-new-slide" title="New slide (Ctrl/Cmd+Shift+N)">+ New slide</button><select id="sl-new-layout" aria-label="Layout for new slides"><option value="titleAndContent">Title and Content</option><option value="title">Title Slide</option><option value="sectionHeader">Section Header</option><option value="twoContent">Two Content</option><option value="comparison">Comparison</option><option value="titleOnly">Title Only</option><option value="blank">Blank</option><option value="contentWithCaption">Content with Caption</option><option value="pictureWithCaption">Picture with Caption</option></select></div><div><select data-slselect="slide.layout" data-slkey="layout" aria-label="Change this slide's layout"><option value="">Layout…</option><option value="title">Title Slide</option><option value="titleAndContent">Title and Content</option><option value="sectionHeader">Section Header</option><option value="twoContent">Two Content</option><option value="comparison">Comparison</option><option value="titleOnly">Title Only</option><option value="blank">Blank</option><option value="contentWithCaption">Content with Caption</option><option value="pictureWithCaption">Picture with Caption</option></select><button class="btn sm" data-slcmd="slide.reset" title="Reset the slide's placeholders to its layout">Reset</button></div><small>Slides</small></div>
+        <div class="d-group"><div><select id="sl-font" aria-label="Font"></select><input id="sl-size" type="number" min="1" max="4000" step="1" aria-label="Font size" placeholder="Size"><button class="btn sm" data-slcmd="format.grow" title="Increase font size">A⁺</button><button class="btn sm" data-slcmd="format.shrink" title="Decrease font size">A⁻</button></div>
+          <div><button class="btn sm" data-slcmd="format.bold" data-slstate="bold" title="Bold (Ctrl/Cmd+B)" aria-label="Bold"><b>B</b></button><button class="btn sm" data-slcmd="format.italic" data-slstate="italic" title="Italic (Ctrl/Cmd+I)" aria-label="Italic"><i>I</i></button><button class="btn sm" data-slcmd="format.underline" data-slstate="underline" title="Underline (Ctrl/Cmd+U)" aria-label="Underline"><u>U</u></button><button class="btn sm" data-slcmd="format.strikethrough" data-slstate="strike" title="Strikethrough" aria-label="Strikethrough"><s>ab</s></button><button class="btn sm" data-slcmd="format.superscript" data-slstate="superscript" aria-label="Superscript">x²</button><button class="btn sm" data-slcmd="format.subscript" data-slstate="subscript" aria-label="Subscript">x₂</button><label class="d-color" title="Font color">A<input id="sl-color" type="color" value="#000000" aria-label="Font color"></label><button class="btn sm" data-slcmd="format.clear" title="Clear formatting">⌫A</button></div><small>Font</small></div>
+        <div class="d-group"><div><button class="btn sm" data-slcmd="format.bullets" data-slstate="bullets" title="Bullets">•≡</button><button class="btn sm" data-slcmd="format.numbering" data-slstate="numbering" title="Numbering">1≡</button><button class="btn sm" data-slcmd="format.outdent" title="Decrease list level (Shift+Tab)">⇤</button><button class="btn sm" data-slcmd="format.indent" title="Increase list level (Tab)">⇥</button><select data-slselect="format.lineSpacing" data-slkey="lines" data-slnumber aria-label="Line spacing"><option value="">Spacing…</option><option value="1">1.0</option><option value="1.5">1.5</option><option value="2">2.0</option></select></div>
+          <div><button class="btn sm" data-slcmd="format.alignLeft" title="Align left">⫷</button><button class="btn sm" data-slcmd="format.alignCenter" title="Center">≡</button><button class="btn sm" data-slcmd="format.alignRight" title="Align right">⫸</button><button class="btn sm" data-slcmd="format.justify" title="Justify">☰</button><select data-slselect="format.anchor" data-slkey="anchor" aria-label="Vertical alignment"><option value="">Align text…</option><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></div><small>Paragraph</small></div>
+        <div class="d-group"><div><button class="btn sm" data-sltool="select" aria-pressed="true" title="Select and move (Esc)">↖</button><button class="btn sm" data-sltool="textBox" aria-pressed="false" title="Draw a text box">▭T</button><select id="sl-shape-tool" aria-label="Draw a shape"><option value="">Shape…</option></select></div>
+          <div><label class="d-color" title="Shape fill">Fill<input id="sl-fill" type="color" value="#2e6fd8" aria-label="Shape fill"></label><label class="d-color" title="Shape outline">Line<input id="sl-line" type="color" value="#1e2b3c" aria-label="Shape outline"></label><button class="btn sm" data-slcmd="shape.fill" data-slparams='{"none":true}' title="No fill">∅</button><select id="sl-arrange" aria-label="Arrange"><option value="">Arrange…</option><option value="arrange.bringToFront">Bring to front</option><option value="arrange.bringForward">Bring forward</option><option value="arrange.sendBackward">Send backward</option><option value="arrange.sendToBack">Send to back</option><option value="arrange.group">Group</option><option value="arrange.ungroup">Ungroup</option><option value="align:left">Align left</option><option value="align:center">Align center</option><option value="align:right">Align right</option><option value="align:top">Align top</option><option value="align:middle">Align middle</option><option value="align:bottom">Align bottom</option><option value="arrange.flipHorizontal">Flip horizontal</option><option value="arrange.flipVertical">Flip vertical</option></select></div><small>Drawing</small></div>
+        <div class="d-group"><div><input id="sl-find" placeholder="Find" aria-label="Find text"><button class="btn sm" id="sl-find-go">Find</button></div><div><input id="sl-replace" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="sl-replace-all">Replace all</button></div><small>Editing</small></div>
+      </div>
+      <div role="tabpanel" data-slpanel="insert" hidden>
+        <div class="d-group"><div><button class="btn sm" data-slcmd="slide.duplicate" title="Duplicate this slide">Duplicate slide</button><button class="btn sm" id="sl-outline" title="Make slides from an outline: one line per slide title, indented lines become bullets">From outline…</button></div><small>Slides</small></div>
+        <div class="d-group"><div><label>Rows<input id="sl-rows" type="number" min="1" max="50" value="3"></label><label>Cols<input id="sl-cols" type="number" min="1" max="30" value="3"></label><button class="btn sm" id="sl-table">Table</button></div><small>Table</small></div>
+        <div class="d-group"><div><button class="btn sm" id="sl-picture">Picture…</button><button class="btn sm" id="sl-video">Video…</button><select data-slselect="insert.chart" data-slkey="type" aria-label="Insert chart"><option value="">Chart…</option><option value="column">Column</option><option value="bar">Bar</option><option value="line">Line</option><option value="pie">Pie</option><option value="doughnut">Doughnut</option><option value="area">Area</option></select><select data-slselect="insert.smartArt" data-slkey="kind" aria-label="Insert SmartArt"><option value="">SmartArt…</option><option value="list">List</option><option value="process">Process</option><option value="cycle">Cycle</option><option value="hierarchy">Hierarchy</option><option value="pyramid">Pyramid</option><option value="matrix">Matrix</option></select></div><small>Illustrations</small></div>
+        <div class="d-group"><div><button class="btn sm" data-slcmd="insert.textBox" data-slparams='{"text":"Text"}'>Text box</button><button class="btn sm" data-slcmd="insert.wordArt" data-slparams='{"text":"Your text here"}'>WordArt</button><button class="btn sm" data-slcmd="insert.slideNumber">Slide #</button><button class="btn sm" data-slcmd="insert.dateTime">Date</button></div><div><button class="btn sm" data-slcmd="insert.symbol" data-slparams='{"text":"→"}'>→</button><button class="btn sm" data-slcmd="insert.symbol" data-slparams='{"text":"✓"}'>✓</button><button class="btn sm" data-slcmd="insert.symbol" data-slparams='{"text":"©"}'>©</button><button class="btn sm" data-slcmd="insert.symbol" data-slparams='{"text":"™"}'>™</button><button class="btn sm" data-slcmd="insert.symbol" data-slparams='{"text":"—"}'>—</button></div><small>Text</small></div>
+        <div class="d-group"><div><input id="sl-link" placeholder="https://" aria-label="Link address"><button class="btn sm" id="sl-link-add" title="Link the selected text or shape (Ctrl/Cmd+K)">Link</button></div><small>Links</small></div>
+      </div>
+      <div role="tabpanel" data-slpanel="design" hidden>
+        <div class="d-group"><div><select id="sl-theme" aria-label="Theme"><option value="">Theme…</option></select><select id="sl-colors" aria-label="Theme colors"><option value="">Colors…</option></select><select id="sl-fonts" aria-label="Theme fonts"><option value="">Fonts…</option></select></div><div id="sl-variants" class="sl-variants" aria-label="Variants"></div><small>Themes</small></div>
+        <div class="d-group"><div><select data-slselect="design.slideSize" data-slkey="preset" aria-label="Slide size"><option value="">Slide size…</option><option value="widescreen">Widescreen (16:9)</option><option value="standard">Standard (4:3)</option></select></div><div><label class="d-color" title="Background color">Background<input id="sl-background" type="color" value="#ffffff" aria-label="Background color"></label><button class="btn sm" id="sl-background-all" title="Use this slide's background on every slide">Apply to all</button><button class="btn sm" data-slcmd="design.background" data-slparams='{"reset":true}'>Reset</button></div><small>Customize</small></div>
+        <div class="d-group"><div><button class="btn sm" data-slcmd="design.headerFooter" data-slparams='{"slideNumber":true,"all":true}'>Number slides</button><button class="btn sm" data-slcmd="design.headerFooter" data-slparams='{"slideNumber":false,"all":true}'>No numbers</button></div><small>Header &amp; footer</small></div>
+      </div>
+      <div role="tabpanel" data-slpanel="transitions" hidden>
+        <div class="d-group"><div><select id="sl-transition" aria-label="Transition to this slide"><option value="">Transition…</option></select><label>Duration (s)<input id="sl-transition-duration" type="number" min="0" max="60" step="0.1" value="0.7"></label><button class="btn sm" data-slcmd="transition.applyAll">Apply to all</button></div><small>Transition to this slide</small></div>
+        <div class="d-group"><div><button class="btn sm" id="sl-present-start" title="Present from the first slide (F5)">From beginning</button><button class="btn sm" id="sl-present-current" title="Present from this slide">From current slide</button><button class="btn sm" id="sl-hide" title="Skip this slide in the slide show">Hide slide</button></div><small>Slide show</small></div>
+      </div>
+      <div role="tabpanel" data-slpanel="view" hidden>
+        <div class="d-group"><div><select id="sl-zoom" aria-label="Zoom"><option value="fit" selected>Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><small>Zoom</small></div>
+        <div class="d-group"><div><label class="check"><input type="checkbox" id="sl-show-notes" checked> Speaker notes</label></div><small>Show</small></div>
+      </div>
+      <div role="tabpanel" data-slpanel="commands" hidden class="d-commands">
+        <div class="d-command-list"><input id="sl-command-search" type="search" placeholder="Search every command…" aria-label="Search commands"><div id="sl-command-results" role="listbox" aria-label="Commands"></div></div>
+        <div class="d-command-detail"><div id="sl-command-info"><strong>Pick a command</strong><p>Every feature of the presentation engine is a command. Search, fill in parameters as JSON, and run it on the presentation.</p></div><textarea id="sl-command-params" class="sl-params" spellcheck="false" aria-label="Command parameters (JSON)">{}</textarea><div><button class="btn sm btn-key" id="sl-command-run" disabled>Run command</button></div><pre id="sl-command-output" class="sl-output" aria-live="polite"></pre></div>
+      </div>
+    </div>
+    <div class="sl-main">
+      <nav class="sl-rail" aria-label="Slides"><div class="sl-rail-actions"><button class="btn sm" id="sl-rail-new" title="New slide">+</button><button class="btn sm" data-slcmd="slide.duplicate" title="Duplicate slide">⧉</button><button class="btn sm" id="sl-rail-delete" title="Delete slide">🗑</button></div><ol id="sl-thumbs"></ol></nav>
+      <div class="sl-center">
+        <div id="sl-stage"><div id="sl-slide"><canvas id="sl-canvas"></canvas><svg id="sl-overlay" aria-hidden="true"></svg></div><textarea id="sl-input" aria-label="Slide text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+        <textarea id="sl-notes" placeholder="Click to add speaker notes" aria-label="Speaker notes"></textarea>
+      </div>
+    </div>
+    <div class="d-status"><span id="sl-status" role="status">Ready</span><span id="sl-info"></span></div>
+  </div>
+  <div id="sl-show" hidden aria-label="Slide show"><canvas id="sl-show-a"></canvas><canvas id="sl-show-b"></canvas><div id="sl-show-hint">← → to move · Esc to end</div></div>
+  <dialog id="sl-outline-dialog"><form method="dialog"><h2>Slides from an outline</h2><p class="note">One slide per line. Indent a line with a tab or two spaces to make it a bullet on the slide above.</p><textarea id="sl-outline-text" rows="10" aria-label="Outline">Our plan
+  Why now
+  What changes
+Next steps
+  Owners and dates</textarea><div class="sheet-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-key" value="create">Add slides</button></div></form></dialog>
+  <input id="sl-file" type="file" accept=".pptx,.ppt,.pps,.ppsx,.pot,.potx,.pptm,.deckcraft" hidden>
+  <input id="sl-picture-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden>
+  <input id="sl-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
 </section>
 <section id="office-workspace" hidden aria-label="Office sheets">
   <div class="o-filebar">
@@ -998,6 +1068,7 @@
 <script type="module" src="office/ui.js"></script>
 <script type="module" src="illustrator/ui.js"></script>
 <script type="module" src="document/ui.js"></script>
+<script type="module" src="presentation/ui.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

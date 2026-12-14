@@ -6,8 +6,8 @@ import { startVideo, pauseVideo, isExporting } from "./video/ui.js";
 
 const $ = (id) => document.getElementById(id);
 
-const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix", office: "Spreadsheets, formulas, and everyday office work", illustrator: "Draw, shape, and compose vector artwork", document: "Write, format, review, and export documents" };
-const LABELS = { image: "Image studio", pdf: "Edit PDF", video: "Video studio", office: "Office sheets", illustrator: "Illustrator", document: "Document editor" };
+const HINTS = { image: "Develop, retouch, and refine", pdf: "Organize, comment, fill, sign, redact, and protect", video: "Cut, grade, title, and mix", office: "Spreadsheets, formulas, and everyday office work", illustrator: "Draw, shape, and compose vector artwork", document: "Write, format, review, and export documents", slides: "Build, design, and present slide decks" };
+const LABELS = { image: "Image studio", pdf: "Edit PDF", video: "Video studio", office: "Office sheets", illustrator: "Illustrator", document: "Document editor", slides: "Slides" };
 const menu = $("workspace-menu"), trigger = $("workspace-menu-button");
 function closeMenu(focus = false) { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); if (focus) trigger.focus(); }
 trigger.onclick = () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded", String(!menu.hidden)); };
@@ -36,6 +36,7 @@ function switchWorkspace(mode) {
   $("office-workspace").hidden = mode !== "office";
   $("illustrator-workspace").hidden = mode !== "illustrator";
   $("document-workspace").hidden = mode !== "document";
+  $("slides-workspace").hidden = mode !== "slides";
   for (const name of Object.keys(HINTS)) {
     $("mode-" + name).classList.toggle("selected", name === mode);
     $("mode-" + name).setAttribute("aria-pressed", String(name === mode));
@@ -55,3 +56,4 @@ $("mode-office").onclick = () => switchWorkspace("office");
 
 $("mode-illustrator").onclick = () => switchWorkspace("illustrator");
 $("mode-document").onclick = () => switchWorkspace("document");
+$("mode-slides").onclick = () => switchWorkspace("slides");

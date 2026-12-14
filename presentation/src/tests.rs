@@ -8,8 +8,9 @@ fn state(p: &mut PresentationStudio) -> Value {
 fn first_shape_centre(p: &mut PresentationStudio) -> (f64, f64) {
     let slide: Value = serde_json::from_str(&p.run("slide.inspect", "{}").unwrap()).unwrap();
     let shape = &slide["shapes"][0];
-    let b = &shape["box"];
-    let (x, y, w, h) = (b["x"].as_f64().unwrap(), b["y"].as_f64().unwrap(), b["w"].as_f64().unwrap(), b["h"].as_f64().unwrap());
+    // `box` is [x, y, width, height] in points.
+    let b: Vec<f64> = shape["box"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let (x, y, w, h) = (b[0], b[1], b[2], b[3]);
     (x + w / 2.0, y + h / 2.0)
 }
 

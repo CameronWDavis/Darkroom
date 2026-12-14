@@ -8,7 +8,7 @@
 
 use base64::Engine as _;
 use deckcraft_engine::cmd::file as files;
-use deckcraft_engine::cmd::text::layout::{caret_line, text_frame};
+use deckcraft_engine::cmd::text::{caret_line, text_frame};
 use deckcraft_engine::geom::{Point, Xfrm};
 use deckcraft_engine::model::Presentation;
 use deckcraft_engine::tools::box_handles;
@@ -244,7 +244,7 @@ fn state(s: &mut Session) -> Value {
     let hidden: Vec<bool> = doc.slides.iter().map(|sl| sl.hidden).collect();
     let theme_key = doc.masters.iter().map(|m| format!("{:x}", std::sync::Arc::as_ptr(m) as usize)).collect::<Vec<_>>().join(".");
 
-    let shapes: Vec<Value> = s
+    let shapes: Vec<Value> = st
         .selected_shapes()
         .into_iter()
         .map(|sh| {
@@ -292,7 +292,7 @@ fn state(s: &mut Session) -> Value {
         "keys": keys,
         "hidden": hidden,
         "themeKey": theme_key,
-        "notes": slide.map(|sl| sl.notes.plain_text()).unwrap_or_default(),
+        "notes": slide.map(|sl| sl.notes.text()).unwrap_or_default(),
         "target": format!("{:?}", sel.target),
         "shapes": shapes,
         "text": text,

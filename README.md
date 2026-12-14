@@ -1,6 +1,6 @@
 # Darkroom — Browser Creative & Office Studio
 
-Darkroom is an in-browser spreadsheet, video, image, vector, word-processing and PDF editor for editing photos, retouching images, writing and formatting documents, marking up and signing PDFs, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, a Word-style document editor, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
+Darkroom is an in-browser spreadsheet, video, image, vector, word-processing, presentation and PDF editor for editing photos, retouching images, writing and formatting documents, building slide decks, marking up and signing PDFs, and cutting, grading, and titling video. It brings a Photoshop-inspired image workspace, a Word-style document editor, a PowerPoint-style slides workspace, an Acrobat-style PDF workspace and a Premiere-inspired multi-track video editor together in one local creative studio.
 
 Import files from your computer, make your edits, and export the result—all processing happens in your browser. Your images and videos are never uploaded to a server.
 
@@ -316,3 +316,42 @@ wasm-bindgen --target web --remove-name-section --remove-producers-section --out
 ```
 
 The engine is built for size: it is about 7 MB to download compressed and loads the first time the workspace opens. Use wasm-bindgen-cli 0.2.127. The browser integration suite is `node tests/document_editor.browser.cjs`, with the same environment variables as the other browser tests. WordCraft's MIT/Apache-2.0 notices and the bundled fonts' OFL licences ship in `web/document/licenses/`.
+
+## Slides workspace
+
+Choose **Slides** in the top-left workspace menu. It is a PowerPoint-style presentation editor
+backed by [DeckCraft](https://github.com/storytold/deckcraft) Rust libraries (© the DeckCraft
+contributors, MIT OR Apache-2.0). Cargo downloads them and pins their revision in
+`presentation/Cargo.lock`; Darkroom does not embed DeckCraft's desktop UI, and the DeckCraft and
+ArtCraft names and logos are not used.
+
+`presentation/src/lib.rs` is a small WebAssembly bridge that keeps one DeckCraft session in the
+page: it feeds it pointer and key events, runs commands, reports the selection, caret and
+formatting, and renders slides. `web/presentation/ui.js` owns the ribbon, the slide rail, the
+selection overlay, speaker notes and the slide show. Slides are drawn by DeckCraft's renderer, so
+the editor, the thumbnails, the slide show and the PDF export match.
+
+- **Editing:** click a placeholder and type; click a shape to select it and drag it, its handles or its rotate handle; Shift-click to add to the selection; arrow keys nudge (Alt: 1 pt); double-click to edit a shape's text. DeckCraft's keyboard shortcuts work (Ctrl/Cmd+B / I / U, Ctrl/Cmd+Shift+N new slide, Ctrl/Cmd+D duplicate, Ctrl/Cmd+Alt+G group). Copy, cut and paste use the system clipboard; pasted or dropped pictures and videos are inserted.
+- **Home:** undo and redo, Format Painter, new slides by layout, change or reset a slide's layout, fonts and sizes, bold, italic, underline, strikethrough, super- and subscript, font colour, bullets and numbering, list levels, line spacing, alignment, text box and shape drawing tools (184 shapes), shape fill and outline, arrange, group, align and flip, and find and replace.
+- **Insert:** duplicate slides, slides from an outline, tables, pictures, video, charts, SmartArt, text boxes, WordArt, slide numbers, dates, symbols and links.
+- **Design:** themes, colour and font schemes, theme variants, slide size, backgrounds and slide numbering.
+- **Transitions and slide show:** set a transition per slide or for all; present full screen from the start (F5) or the current slide. Arrow keys, Space and clicks move through the slides, hidden slides are skipped, and Esc ends the show. The slide show crossfades between slides; the transition you choose is saved in the file and plays in PowerPoint.
+- **All commands:** all of DeckCraft's 330+ commands, searchable, with JSON parameters (animations, master slides, sections, comments and more).
+- **Files:** new blank presentations or DeckCraft's starter decks (Briefing, Lesson, Pitch, Field Notes, Quarterly, Evening Talk); open PowerPoint files (`.pptx`, `.ppt`, `.pps`, `.potx`…); save `.pptx` (Ctrl/Cmd+S); export PDF (Ctrl/Cmd+P). Several presentations can be open at once.
+
+Fonts a deck names but the browser engine does not bundle are substituted; the status bar lists
+them. The studio's Rubik, Caladea and Liberation Mono families are added when the workspace opens.
+DeckCraft is pre-1.0, so complex decks may not round-trip every PowerPoint feature.
+
+The engine has its own Cargo workspace. Build it with:
+
+```sh
+cargo test --locked --manifest-path presentation/Cargo.toml
+cargo build --locked --release --target wasm32-unknown-unknown --manifest-path presentation/Cargo.toml
+wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir web/presentation/pkg presentation/target/wasm32-unknown-unknown/release/darkroom_presentation.wasm
+```
+
+It is about 5 MB to download compressed and loads the first time the workspace opens. The browser
+integration suite is `node tests/slides_editor.browser.cjs`. DeckCraft's MIT/Apache-2.0 notices,
+its attribution list and the licences of the fonts compiled into the engine ship in
+`web/presentation/licenses/`.
